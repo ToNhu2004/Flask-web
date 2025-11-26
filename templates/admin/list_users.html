@@ -1,0 +1,66 @@
+{% extends "admin/base.html" %}
+
+{% block page_title %}Quản lý người dùng{% endblock %}
+
+{% block content %}
+<div class="content-card">
+    <div class="card-header">
+        <h3><i class="fas fa-users"></i> Danh sách người dùng</h3>
+    </div>
+    
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Họ tên</th>
+                    <th>Email</th>
+                    <th>Điện thoại</th>
+                    <th>Địa chỉ</th>
+                    <th>Vai trò</th>
+                    <th>Hành động</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for user in users %}
+                <tr>
+                    <td>{{ user[0] }}</td>
+                    <td>
+                        <strong>{{ user[2] }} {{ user[3] }}</strong>
+                    </td>
+                    <td>{{ user[1] }}</td>
+                    <td>{{ user[4] or 'Chưa cập nhật' }}</td>
+                    <td>{{ user[5] }}, {{ user[6] }}</td>
+                    <td>
+                        <span class="status-badge {% if user[7] == 'admin' %}status-completed{% else %}status-pending{% endif %}">
+                            {{ 'Quản trị viên' if user[7] == 'admin' else 'Người dùng' }}
+                        </span>
+                    </td>
+                    <td>
+                        <a href="{{ url_for('admin.edit_user', userId=user[0]) }}" 
+                           class="btn btn-warning" style="margin-right: 5px;">
+                            <i class="fas fa-edit"></i>
+                        </a>
+                        {% if user[7] != 'admin' %}
+                        <form method="post" action="{{ url_for('admin.delete_user', userId=user[0]) }}" 
+                              style="display: inline;" onsubmit="return confirm('Bạn có chắc muốn xóa người dùng này?');">
+                            <button type="submit" class="btn btn-danger">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </form>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="7" style="text-align: center; padding: 40px; color: #666;">
+                        <i class="fas fa-users" style="font-size: 3rem; margin-bottom: 15px; display: block;"></i>
+                        Chưa có người dùng nào
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
